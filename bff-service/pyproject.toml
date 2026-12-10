@@ -1,0 +1,29 @@
+[project]
+name = "bff-service"
+version = "0.1.0"
+description = "Single entry point for the frontend: auth, scoping and composition over the other services"
+readme = "README.md"
+authors = [
+    { email = "yablonovskydmutro1@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "auth-shared",
+    "fastapi>=0.141.1",
+    "httpx>=0.28.1",
+    "psycopg2-binary>=2.9.12",
+    "pydantic>=2.13.4",
+    "python-dotenv>=1.2.2",
+    "sqlalchemy>=2.0.52",
+    "uvicorn[standard]>=0.52.3",
+]
+
+[project.scripts]
+bff-service = "bff_service.main:run"
+
+[build-system]
+requires = ["uv_build>=0.11.26,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+auth-shared = { workspace = true }

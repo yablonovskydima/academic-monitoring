@@ -1,5 +1,5 @@
 from sqlalchemy import delete, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from auth_service.models.curator_group_assignment import CuratorGroupAssignment
 
@@ -14,6 +14,14 @@ class CuratorGroupAssignmentRepository:
     def get_by_user(self, user_id: int) -> list[CuratorGroupAssignment]:
         return list(self.session.scalars(
             select(CuratorGroupAssignment).where(CuratorGroupAssignment.user_id == user_id)
+        ).all())
+
+    def get_by_groups(self, group_ids: list[int] | None) -> list[CuratorGroupAssignment]:
+        query = select(CuratorGroupAssignment).options(joinedload(CuratorGroupAssignment.curator))
+        if group_ids is not None:
+            query = query.where(CuratorGroupAssignment.group_id.in_(group_ids))
+        return list(self.session.scalars(
+            query.order_by(CuratorGroupAssignment.group_id, CuratorGroupAssignment.id)
         ).all())
 
     def exists(self, user_id: int, group_id: int) -> bool:

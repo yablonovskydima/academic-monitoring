@@ -14,7 +14,7 @@ from auth_service.config import (
 )
 
 EXEMPT_PATHS = frozenset({"/health"})
-IP_BUCKET_EXEMPT_PATHS = frozenset({"/auth/introspect"})
+IP_BUCKET_EXEMPT_PATHS = frozenset({"/auth/introspect", "/audit-log/events"})
 
 
 class RateLimitExceeded(Exception):

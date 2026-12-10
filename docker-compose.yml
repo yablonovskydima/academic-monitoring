@@ -50,7 +50,25 @@ services:
       timeout: 5s
       retries: 5
 
+  postgres-bff:
+    image: postgres:16
+    container_name: bff-service-db
+    environment:
+      POSTGRES_USER: ${DB_USER_BFF_SERVICE}
+      POSTGRES_PASSWORD: ${DB_PASSWORD_BFF_SERVICE}
+      POSTGRES_DB: ${DB_NAME_BFF_SERVICE}
+    ports:
+      - "5436:5432"
+    volumes:
+      - bff_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER_BFF_SERVICE}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 volumes:
   ml_postgres_data:
   import_postgres_data:
   auth_postgres_data:
+  bff_postgres_data:

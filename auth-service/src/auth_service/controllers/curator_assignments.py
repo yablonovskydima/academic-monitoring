@@ -1,10 +1,12 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from auth_service.database import get_db
 from auth_service.dependencies import require_role
 from auth_service.models.user import User, UserRoleEnum
-from auth_service.schemas.curator_group_assignment import AssignGroupRequest, CuratorGroupAssignmentOut
+from auth_service.schemas.curator_group_assignment import (
+    AssignGroupRequest, CuratorGroupAssignmentOut, GroupCuratorOut,
+)
 from auth_service.services.curator_group_assignment_service import CuratorGroupAssignmentService
 
 router = APIRouter(prefix="/curator-assignments", tags=["curator_assignments"])
@@ -20,6 +22,15 @@ def assign_self_to_group(
         return CuratorGroupAssignmentService(db).assign_self(current_user.id, data.group_id)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.get("/", response_model=list[GroupCuratorOut])
+def get_curators_of_groups(
+    group_ids: list[int] | None = Query(None),
+    current_user: User = Depends(require_role(UserRoleEnum.admin, UserRoleEnum.dean)),
+    db: Session = Depends(get_db),
+):
+    return CuratorGroupAssignmentService(db).get_curators_of_groups(group_ids)
 
 
 @router.get("/me", response_model=list[int])

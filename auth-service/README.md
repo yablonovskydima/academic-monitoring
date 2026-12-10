@@ -99,9 +99,11 @@ Schema note: `audit_log.user_id` no longer has a foreign key to `users` (so dele
 - `POST /users/{id}/role` `{"role": "admin|dean|curator"}` — admin-only; an admin can't change their own role (400). A role change revokes all of the target's sessions, deletes their curator/dean assignments (they belong to the old role), and is audited (`user_role_changed`, with from/to)
 - `POST /curator-assignments/`, `GET /curator-assignments/me` — curator role required
 - `DELETE /curator-assignments/{id}` — curator role required, and only the assignment's own owner; audited (`curator_group_assignment_removed`)
+- `GET /curator-assignments/?group_ids=` — admin or dean; who curates which group, with the curator's name and `is_active` (the BFF uses it to show groups without an active curator)
 - `POST /dean-assignments/`, `DELETE /dean-assignments/{id}` — admin-only; both audited (`dean_faculty_assignment_removed` on delete)
 - `GET /dean-assignments/{user_id}` — admin or dean role required; a dean may only query their own `user_id`, admin may query any
 - `GET /audit-log/`, `/audit-log/by-user/{id}`, `/audit-log/by-target/{type}/{id}` — admin-only; all take `limit` (1-500, default 100) and `offset`, newest first
+- `POST /audit-log/events` — any signed-in user records an event about **their own** action (the BFF calls it with the user's token when someone views student risk data, records a contact or starts an ml job). The actor is always the token's user, never the body's, and only an allowlisted set of actions is accepted (`ClientAuditAction`). Exempt from the per-IP rate limit, like `/auth/introspect`, because every call comes from the BFF's address.
 
 ## Tests
 
